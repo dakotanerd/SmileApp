@@ -1,0 +1,85 @@
+<div>
+<table id="post-{{ post.id }}" class="posttable" style="width:100%" valign="top">
+    <tr> 
+        <td colspan="3"><div class="posttitle"> {{ post.title }} </div></td>
+    </tr>
+    <tr>
+        <td width="10%">
+            {% if post.happiness_level == 1 %}
+                <img src="{{ url_for('static', filename='img/happiness-level-1.png') }}" width="40px" />
+            {% elif post.happiness_level == 2 %}
+                <img src="{{ url_for('static', filename='img/happiness-level-2.png') }}" width="40px" />
+            {% elif post.happiness_level == 3 %}
+                <img src="{{ url_for('static', filename='img/happiness-level-3.png') }}" width="40px" />
+            {% endif %}
+        </td>
+        <td width="80%">
+            <div class="postbody">{{ post.body }}</div> 
+        </td>
+        <td width="5%">
+            <div>
+                <button type="button" class="likebtn" onclick="like_post({{ post.id }})">Like</button>
+                <div class="likes-count" id="likecount-{{ post.id }}">{{ post.likes }}</div>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3" style="text-align:center" valign="bottom">
+            <br>
+            {% for tag in post.get_tags() %}
+                <span class="tagitem">{{ tag.name }}</span>
+            {% endfor %}
+        </td>
+    </tr>
+   
+</table>
+</div>
+
+
+<div class="provided_by_div">
+    <span class="provided_by">Provided By:</span>
+    <span class="useritem">{{ post.user.username }}</span>
+    <div class="posted_on">
+        <p class="post-timestamp">Posted at: 
+            <script>
+                document.write(moment("{{ post.timestamp }}").format('LLL') + '</span>');
+            </script>
+        </p>
+    </div>
+    <div class="delete_btn">
+        {% if post.user == current_user %}
+            <form action="{{ url_for('main.delete_post', post_id=post.id) }}" method="post">
+                <input type="submit" value="Delete" class="btn btn-danger">
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+
+
+{% block script %}
+<script>
+    // Function to like a post and fetch updated like count
+    async function like_post(post_id) {
+    const url = `/like/${post_id}`;
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            // Remove CSRF token if not using in JS requests
+        }
+    });
+
+    if (response.ok) {
+        const data = await response.json();
+        const likecount_div = document.getElementById(`likecount-${data.post_id}`);
+        if (likecount_div) {
+            likecount_div.textContent = data.like_count;
+        }
+    } else {
+        console.error('Failed to like post');
+    }
+}
+
+</script>
+{% endblock %}

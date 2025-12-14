@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Welcome to Smile Portal!</h1>
+
+<div class="banner">
+    <img src="{{ url_for('static', filename='img/smile2.jpg') }}" alt="Banner Image" class="banner-image active">
+    <img src="{{ url_for('static', filename='img/smile4.png') }}" alt="Banner Image" class="banner-image active">
+    <img src="{{ url_for('static', filename='img/smile3.png') }}" alt="Banner Image" class="banner-image active">
+    <img src="{{ url_for('static', filename='img/smile.webp') }}" alt="Banner Image" class="banner-image active">
+</div>
+
+
+<!-- Sort Form -->
+<form method="POST" action="{{ url_for('main.index') }}">
+    {{ sort_form.csrf_token }}
+    <div>
+        <div class="Num_of_smile">
+            Number of smiles: {{ post_count }} 
+
+            <div class="formselect_check_box">
+                <label for="display_my_posts" >{{ sort_form.display_my_posts.label }}</label>
+                {{ sort_form.display_my_posts }}
+                {{ sort_form.submit }}
+            </div>
+        </div>
+        {{ sort_form.sort_by.label(class_="formselect_Sort_by") }}
+        {{ sort_form.sort_by }}  <!-- Apply .formselect class -->
+    </div>
+</form>
+
+<div class="postlist">
+    {% for post in posts %}
+        <div class="post-box">
+            {% include '_post.html' %}
+        </div> 
+    {% endfor %}
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var images = document.querySelectorAll('.banner-image');
+        var currentIndex = 0;
+        var totalImages = images.length;
+
+        function changeImage() {
+            images[currentIndex].classList.remove('active');
+            currentIndex = (currentIndex + 1) % totalImages;
+            images[currentIndex].classList.add('active');
+        }
+
+        // Change image every 5 seconds
+        setInterval(changeImage, 5000);
+    });
+</script>
+{% endblock %}

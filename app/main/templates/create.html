@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Post New Smile</h1>
+
+{% if form %}
+    <form action="{{ url_for('main.postsmile') }}" method="post">
+        {{ form.hidden_tag() }}
+
+        <!-- Displays the form item for the post's `title`. -->
+        {{ form.title.label }}
+        <br>
+        {{ form.title(class="formtitle") }}
+        <br>
+        {% if form.title.errors %}
+            <ul>
+                {% for error in form.title.errors %}
+                    <li style="color: red;">{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <!-- Include the form item for the post's `body`. -->
+        {{ form.body.label }}<br>
+        {{ form.body(class="body", rows="5") }}<br> <!-- Removed wrap="soft" -->
+        {% if form.body.errors %}
+            <ul>
+                {% for error in form.body.errors %}
+                    <li style="color: red;">{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <!-- Include the form item for `happiness_level` selection. -->
+        {{ form.happiness_level.label }}<br>
+        {{ form.happiness_level(class="happiness-level") }}<br>
+
+        <!-- Include the form item for `tag` selection. -->
+        <label>{{ form.tag.label }}</label><br>
+        {% for subfield in form.tag %}
+            <div>
+                {{ subfield() }} {{ subfield.label }}  <!-- Render each checkbox with its label -->
+            </div>
+        {% endfor %}
+        {% if form.tag.errors %}
+            <ul>
+                {% for error in form.tag.errors %}
+                    <li style="color: red;">{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {{ form.submit(class="button") }}
+    </form>
+{% endif %}
+
+{% endblock %}
